@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Trust Shield - AI Threat Protection Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body class="dark-mode">
+    <script>
+        (function() {
+            const theme = localStorage.getItem('theme-preference') || 'system';
+            let resolvedTheme = theme;
+            if (theme === 'system') {
+                resolvedTheme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            }
+            if (resolvedTheme === 'light') {
+                document.body.classList.remove('dark-mode');
+                document.body.classList.add('light-mode');
+            } else {
+                document.body.classList.remove('light-mode');
+                document.body.classList.add('dark-mode');
+            }
+        })();
+    </script>
+    <!-- Premium Splash Screen -->
+    <div class="splash-screen" id="app-splash">
+        <div class="splash-content">
+            <div class="splash-logo">
+                <img src="logo.png" alt="Trust Shield Logo" style="width: 100%; height: 100%; object-fit: contain; border-radius: 16px;">
+            </div>
+            <h2>TRUST SHIELD</h2>
+            <p>AI Sentinel Behavior Scanner</p>
+            <div class="splash-spinner"></div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-container">
+                    <img src="logo.png" alt="Trust Shield Brand Logo" class="brand-logo-svg" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;">
+                </div>
+                <div class="brand-text">
+                    <h1>TRUST SHIELD</h1>
+                    <span>AI Threat Protection</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="dashboard">
+                    <span class="nav-icon">📊</span> Dashboard
+                </button>
+                <button class="nav-item" data-tab="scanner">
+                    <span class="nav-icon">🔍</span> Scanner
+                </button>
+                <button class="nav-item" data-tab="monitor">
+                    <span class="nav-icon">📈</span> Live Monitor
+                </button>
+
+                <button class="nav-item" data-tab="alerts">
+                    <span class="nav-icon">⚠️</span> Alerts <span class="badge alerts-badge">0</span>
+                </button>
+                <button class="nav-item" data-tab="scannedsummary">
+                    <span class="nav-icon">📋</span> Scanned Apps
+                </button>
+                <button class="nav-item" data-tab="whitelist">
+                    <span class="nav-icon">🛡️</span> Whitelist
+                </button>
+                <button class="nav-item" data-tab="reports">
+                    <span class="nav-icon">💾</span> Reports
+                </button>
+                <button class="nav-item" data-tab="settings">
+                    <span class="nav-icon">⚙️</span> Settings
+                </button>
+            </nav>
+            
+            <div class="device-status-card">
+                <div class="device-header">
+                    <span>MONITORED DEVICE</span>
+                    <span class="pulse-indicator"></span>
+                </div>
+                <div class="device-name">Android Device</div>
+                <div class="device-info">Threat Level: <strong id="sidebar-threat-level">SAFE</strong></div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="content-header">
+                <button class="menu-toggle-btn" id="menu-toggle-btn">☰</button>
+                <div class="header-title">
+                    <h2 id="current-tab-title">Home Dashboard</h2>
+                    <p id="current-tab-desc">Device security analytics and anomaly detection overview.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="refresh-data-btn">🔄 Refresh Data</button>
+                </div>
+            </header>
+
+            <!-- TAB 1: DASHBOARD -->
+            <section id="tab-dashboard" class="tab-content active">
+                <div class="dashboard-grid">
+                    <!-- Gauge Card -->
+                    <div class="card card-gauge">
+                        <h3>Overall Device Threat Score</h3>
+                        <div class="gauge-container">
+                            <svg class="gauge-svg" viewBox="0 0 100 100">
+                                <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                                <circle class="gauge-fill" id="device-gauge-fill" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                            </svg>
+                            <div class="gauge-text">
+                                <span class="gauge-number" id="device-threat-score">0</span>
+                                <span class="gauge-label" id="device-threat-status">SECURE</span>
+                            </div>
+                        </div>
+                        <p class="gauge-footer" id="device-threat-desc">No active threat factors detected.</p>
+                    </div>
+
+                    <!-- Statistics Summary -->
+                    <div class="card card-stats">
+                        <h3>Security Overview</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item safe" data-category="Safe" style="cursor: pointer;">
+                                <div class="stat-icon">✅</div>
+                                <div class="stat-info">
+                                    <span class="stat-num" id="stat-count-safe">0</span>
+                                    <span class="stat-label">Safe Apps</span>
+                                </div>
+                            </div>
+                            <div class="stat-item moderate" data-category="Moderate" style="cursor: pointer;">
+                                <div class="stat-icon">⚠️</div>
+                                <div class="stat-info">
+                                    <span class="stat-num" id="stat-count-moderate">0</span>
+                                    <span class="stat-label">Suspicious Apps</span>
+                                </div>
+                            </div>
+                            <div class="stat-item high-risk" data-category="High Risk" style="cursor: pointer;">
+                                <div class="stat-icon">🚨</div>
+                                <div class="stat-info">
+                                    <span class="stat-num" id="stat-count-highrisk">0</span>
+                                    <span class="stat-label">High Risk Apps</span>
+                                </div>
+                            </div>
+                            <div class="stat-item critical" data-category="Critical" style="cursor: pointer;">
+                                <div class="stat-icon">💀</div>
+                                <div class="stat-info">
+                                    <span class="stat-num" id="stat-count-critical">0</span>
+                                    <span class="stat-label">Critical Threats</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Dynamic applications list under selected category -->
+                        <div class="overview-apps-list-container" id="overview-apps-list-container" style="margin-top: 18px; border-top: 1px solid var(--border-color); padding-top: 14px; display: none;">
+                            <h4 id="overview-apps-list-title" style="font-size: 11px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px;">Safe Applications</h4>
+                            <div class="overview-apps-scroll" id="overview-apps-list" style="max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+                                <!-- Dynamic list of apps -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Anomaly Activity Feed -->
+                    <div class="card card-feed">
+                        <h3>Security Alerts Feed</h3>
+                        <div class="feed-list" id="dashboard-alerts-feed">
+                            <div class="empty-state">No threats detected. Device is secure.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid" style="grid-template-columns: 1.6fr 1fr; margin-top: 24px;">
+                    <!-- Live Applications -->
+                    <div class="card">
+                        <h3>Live Applications Telemetry</h3>
+                        <div class="table-container" style="max-height: 280px; overflow-y: auto;">
+                            <table class="processes-table" style="width: 100%">
+                                <thead>
+                                    <tr>
+                                        <th>Application</th>
+                                        <th>CPU</th>
+                                        <th>RAM</th>
+                                        <th>Battery</th>
+                                        <th>Network</th>
+                                        <th>Threat Level</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-live-apps-body">
+                                    <!-- Populated in Real-Time by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations Panel -->
+                    <div class="card card-action">
+                        <h3>Recommendations Panel</h3>
+                        <div class="actions-list" id="dashboard-recommendations">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Suspicious Apps List (NEW) -->
+                <div class="card" style="margin-top: 24px;">
+                    <h3>Suspicious Applications Log</h3>
+                    <p class="card-subtitle" style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">Detailed audit of applications showing Moderate, High Risk, or Critical vulnerability markers.</p>
+                    <div class="table-container">
+                        <table class="processes-table" style="width: 100%">
+                            <thead>
+                                <tr>
+                                    <th>Application</th>
+                                    <th>Threat Score</th>
+                                    <th>Risk Level</th>
+                                    <th>Detection Reason</th>
+                                    <th>Recommended Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-suspicious-apps-body">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: UNIFIED SCANNER -->
+            <section id="tab-scanner" class="tab-content">
+                <div class="dashboard-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 24px;">
+                    <!-- Quick Scan Card -->
+                    <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                        <div>
+                            <h3 style="color: var(--accent-blue);">⚡ Quick Scan</h3>
+                            <p style="font-size: 12.5px; color: var(--text-secondary); line-height:1.4; margin-top:8px;">Fast sweep of running packages, static permissions, and baseline active combination checks.</p>
+                        </div>
+                        <button class="btn btn-primary" id="trigger-quickscan-btn" style="margin-top: 16px; align-self: flex-start;">Run Quick Scan</button>
+                    </div>
+
+                    <!-- Deep Scan Card -->
+                    <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                        <div>
+                            <h3 style="color: var(--color-critical);">🔍 Deep Scan</h3>
+                            <p style="font-size: 12.5px; color: var(--text-secondary); line-height:1.4; margin-top:8px;">Comprehensive audit of background resource drain, camera/microphone sensors active handles, screen recorders, and ML chatbot heuristics.</p>
+                        </div>
+                        <button class="btn btn-primary" id="trigger-deepscan-btn" style="margin-top: 16px; align-self: flex-start;">Start Deep Scan</button>
+                    </div>
+                </div>
+
+                <!-- Progress indicators -->
+                <div class="scanning-animation-overlay id-hidden" id="scanner-progress-container" style="margin-bottom: 24px;">
+                    <div class="scan-loader"></div>
+                    <div class="scan-status-text" id="scanner-status-text">Analyzing permissions and behaviors...</div>
+                    <div class="deepscan-log-box id-hidden" id="scanner-log-box" style="width: 100%; max-height: 120px; overflow-y: auto; background-color: var(--bg-primary); padding: 12px; border-radius: var(--border-radius-md); font-family: monospace; font-size: 11px; text-align: left; border: 1px solid var(--border-color); color: var(--text-secondary);">
+                        <!-- Logs -->
+                    </div>
+                </div>
+
+                <!-- Deep Scan findings report -->
+                <div class="card id-hidden" id="scanner-report-container" style="margin-bottom: 24px;">
+                    <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 16px; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <h3 style="margin-bottom:4px;">Deep Scan Behavioral findings</h3>
+                            <p style="font-size: 11px; color:var(--text-muted)">Evidence-based security warning profiles compiled locally.</p>
+                        </div>
+                        <span class="risk-tag critical" id="scanner-report-score">Threat Score: 0</span>
+                    </div>
+                    <div id="scanner-findings-list">
+                        <!-- Findings -->
+                    </div>
+                </div>
+
+                <!-- Scanned list display -->
+                <div class="apps-list-container">
+                    <h3 style="font-family:'Outfit'; font-size:13px; color:var(--text-secondary); margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px;">Scanner Application Profile Results</h3>
+                    <div class="apps-grid" id="scanner-apps-grid">
+                        <!-- Cards populated dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: LIVE MONITOR -->
+            <section id="tab-monitor" class="tab-content">
+                <div class="monitor-metrics-grid">
+                    <!-- CPU Monitor -->
+                    <div class="card monitor-gauge-card">
+                        <div class="card-metric-header">
+                            <h3>CPU Utilization</h3>
+                            <span class="metric-val" id="monitor-cpu-val">0%</span>
+                        </div>
+                        <div class="monitor-progress-bar">
+                            <div class="progress-bar-fill" id="monitor-cpu-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- RAM Monitor -->
+                    <div class="card monitor-gauge-card">
+                        <div class="card-metric-header">
+                            <h3>RAM Utilization</h3>
+                            <span class="metric-val" id="monitor-ram-val">0 MB</span>
+                        </div>
+                        <div class="monitor-progress-bar">
+                            <div class="progress-bar-fill" id="monitor-ram-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Network Monitor -->
+                    <div class="card monitor-gauge-card">
+                        <div class="card-metric-header">
+                            <h3>Network Traffic</h3>
+                            <span class="metric-val" id="monitor-net-val">0 KB/s</span>
+                        </div>
+                        <div class="monitor-progress-bar">
+                            <div class="progress-bar-fill" id="monitor-net-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card processes-card">
+                    <h3>Active Background Processes</h3>
+                    <div class="table-container">
+                        <table class="processes-table">
+                            <thead>
+                                <tr>
+                                    <th>Application</th>
+                                    <th>CPU Usage</th>
+                                    <th>Memory Usage</th>
+                                    <th>Battery Usage</th>
+                                    <th>Network Activity</th>
+                                    <th>Risk Level</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monitor-processes-table-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+
+            <!-- TAB 5: ALERTS -->
+            <section id="tab-alerts" class="tab-content">
+                <div class="alerts-control-summary card" style="margin-bottom: 24px;">
+                    <div class="alerts-summary-text">
+                        <h3>Security Alerts Inbox</h3>
+                        <p>Real-time security alerts capturing potential background exfiltration, unauthorized sensor access, and malware.</p>
+                    </div>
+                </div>
+                
+                <div class="alerts-list-container" id="alerts-list-full">
+                    <!-- Alerts list populated dynamically -->
+                </div>
+            </section>
+
+            <!-- TAB 6: SCANNED APPS -->
+            <section id="tab-scannedsummary" class="tab-content">
+                <div class="card list-filters" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:20px; flex-wrap:wrap;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="filter-label">Filter:</span>
+                        <select id="scanned-summary-filter" style="background:var(--bg-tertiary); border:1px solid var(--border-color); color:var(--text-primary); padding:6px 12px; border-radius:var(--border-radius-md); font-family:inherit; font-size:12px; font-weight:700;">
+                            <option value="all">All Risk Levels</option>
+                            <option value="Safe">Safe</option>
+                            <option value="Moderate">Moderate</option>
+                            <option value="High Risk">High Risk</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="filter-label">Sort By:</span>
+                        <select id="scanned-summary-sort" style="background:var(--bg-tertiary); border:1px solid var(--border-color); color:var(--text-primary); padding:6px 12px; border-radius:var(--border-radius-md); font-family:inherit; font-size:12px; font-weight:700;">
+                            <option value="desc">Threat Score (High to Low)</option>
+                            <option value="asc">Threat Score (Low to High)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table class="processes-table" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th>App Name</th>
+                                    <th>Package Name</th>
+                                    <th>Threat Score</th>
+                                    <th>Risk Level</th>
+                                    <th>Permissions</th>
+                                    <th>Resource Usage</th>
+                                    <th>Last Scan Time</th>
+                                    <th>Recommendation</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scanned-summary-table-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 7: WHITELIST -->
+            <section id="tab-whitelist" class="tab-content">
+                <div class="card whitelist-control-panel" style="display: flex; flex-direction: column; gap: 16px;">
+                    <div class="whitelist-info">
+                        <h3>Whitelist System</h3>
+                        <p>Authorize trusted applications to bypass Sentinel neural threat warnings and real-time security alerts.</p>
+                    </div>
+                    <div class="whitelist-search-container" style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
+                        <div class="search-input-wrapper" style="position: relative; width: 100%;">
+                            <input type="text" id="whitelist-search-input" placeholder="🔍 Search installed applications to whitelist..." style="width: 100%; padding: 12px 16px; background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: var(--border-radius-md); font-family: inherit; font-size: 14px; outline: none; transition: border-color 0.2s;">
+                        </div>
+                        <div id="whitelist-search-results" class="search-results-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; padding-right: 4px;">
+                            <!-- Option values / Search result items loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="whitelist-container">
+                    <h3 style="font-family:'Outfit'; font-size:13px; color:var(--text-secondary); margin-bottom:16px; text-transform:uppercase; letter-spacing:0.5px;">Whitelisted Trusted Applications</h3>
+                    <div class="apps-grid" id="whitelist-apps-grid">
+                        <!-- Card elements populated dynamically by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 8: REPORTS -->
+            <section id="tab-reports" class="tab-content">
+                <div class="card reports-control-panel" style="margin-bottom: 24px;">
+                    <h3>Security Scan History & Reports</h3>
+                    <p>Access summaries and detailed reports generated by the Sentinel threat detection engine.</p>
+                </div>
+                <div class="reports-container" id="reports-history-list">
+                    <!-- Scan reports list populated dynamically -->
+                </div>
+            </section>
+
+            <!-- TAB 9: SETTINGS -->
+            <section id="tab-settings" class="tab-content">
+                <div class="settings-container" style="display: flex; flex-direction: column; gap: 24px; max-width: 800px; margin: 0 auto;">
+                    
+                    <!-- Section 1: Monitoring & AI Heuristics -->
+                    <div class="card settings-section-card">
+                        <h3>🔍 Monitoring & Threat Heuristics</h3>
+                        
+                        <div class="settings-row" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border-color);">
+                            <div class="settings-info" style="display: flex; flex-direction: column; gap: 4px;">
+                                <span class="settings-title" style="font-size: 14px; font-weight: 700; color: var(--text-primary);">Background Monitoring</span>
+                                <span class="settings-desc" style="font-size: 11.5px; color: var(--text-secondary);">Audit running applications for suspicious anomalies in real-time.</span>
+                            </div>
+                            <label class="switch-control" style="position: relative; display: inline-block; width: 46px; height: 24px;">
+                                <input type="checkbox" id="settings-toggle-bg-monitor" checked>
+                                <span class="slider-switch"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-row" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border-color);">
+                            <div class="settings-info" style="display: flex; flex-direction: column; gap: 4px;">
+                                <span class="settings-title" style="font-size: 14px; font-weight: 700; color: var(--text-primary);">Auto Scan Newly Installed Apps</span>
+                                <span class="settings-desc" style="font-size: 11.5px; color: var(--text-secondary);">Automatically trigger a behavioral sweep when new apps are installed.</span>
+                            </div>
+                            <label class="switch-control" style="position: relative; display: inline-block; width: 46px; height: 24px;">
+                                <input type="checkbox" id="settings-toggle-autoscan" checked>
+                                <span class="slider-switch"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-row" style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0;">
+                            <div class="settings-info" style="display: flex; flex-direction: column; gap: 4px;">
+                                <span class="settings-title" style="font-size: 14px; font-weight: 700; color: var(--text-primary);">AI Detection Heuristic Sensitivity</span>
+                                <span class="settings-desc" style="font-size: 11.5px; color: var(--text-secondary);">Adjust threshold weights for neural classifier risk evaluations.</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 16px; width: 100%; margin-top: 8px;">
+                                <input type="range" id="settings-range-sensitivity" class="range-slider" min="1" max="3" value="1" style="flex-grow: 1;">
+                                <span id="sensitivity-level-label" style="font-size: 12px; font-weight: 700; color: var(--accent-blue); min-width: 140px; text-align: right;">Standard (Recommended)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Alerts & Notifications -->
+                    <div class="card settings-section-card">
+                        <h3>⚠️ Notifications & History</h3>
+                        
+                        <div class="settings-row" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border-color);">
+                            <div class="settings-info" style="display: flex; flex-direction: column; gap: 4px;">
+                                <span class="settings-title" style="font-size: 14px; font-weight: 700; color: var(--text-primary);">Real-Time Threat Notifications</span>
+                                <span class="settings-desc" style="font-size: 11.5px; color: var(--text-secondary);">Show push warnings when suspicious background exfiltration occurs.</span>
+                            </div>
+                            <label class="switch-control" style="position: relative; display: inline-block; width: 46px; height: 24px;">
+                                <input type="checkbox" id="settings-toggle-notifications" checked>
+                                <span class="slider-switch"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-row" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0;">
+                            <div class="settings-info" style="display: flex; flex-direction: column; gap: 4px;">
+                                <span class="settings-title" style="font-size: 14px; font-weight: 700; color: var(--text-primary);">Scan History Retention</span>
+                                <span class="settings-desc" style="font-size: 11.5px; color: var(--text-secondary);">Specify how long completed scanner log reports should be retained on device.</span>
+                            </div>
+                            <select id="settings-select-retention" style="background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); padding: 6px 12px; border-radius: var(--border-radius-md); font-family: inherit; font-size: 13px;">
+                                <option value="30">Retain for 30 Days</option>
+                                <option value="90">Retain for 90 Days</option>
+                                <option value="365">Retain for 1 Year</option>
+                                <option value="forever" selected>Retain Forever</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Section: Theme Settings -->
+                    <div class="card settings-section-card">
+                        <h3>🎨 Theme Settings</h3>
+                        <div class="settings-row" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0;">
+                            <div class="settings-info" style="display: flex; flex-direction: column; gap: 4px;">
+                                <span class="settings-title" style="font-size: 14px; font-weight: 700; color: var(--text-primary);">App Theme</span>
+                                <span class="settings-desc" style="font-size: 11.5px; color: var(--text-secondary);">Choose your visual interface style.</span>
+                            </div>
+                            <select id="settings-select-theme" style="background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); padding: 6px 12px; border-radius: var(--border-radius-md); font-family: inherit; font-size: 13px; font-weight: 700;">
+                                <option value="dark">Dark Mode</option>
+                                <option value="light">Light Mode</option>
+                                <option value="system">System Default</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Data & Actions -->
+                    <div class="card settings-section-card">
+                        <h3>⚙️ System Actions</h3>
+                        
+                        <div class="settings-row" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border-color);">
+                            <div class="settings-info" style="display: flex; flex-direction: column; gap: 4px;">
+                                <span class="settings-title" style="font-size: 14px; font-weight: 700; color: var(--text-primary);">Manual Data Refresh</span>
+                                <span class="settings-desc" style="font-size: 11.5px; color: var(--text-secondary);">Force immediate synchronization of all app processes, whitelist models, and resource metrics.</span>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" id="settings-action-refresh">🔄 Sync Data</button>
+                        </div>
+
+                        <div class="settings-row" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border-color);">
+                            <div class="settings-info" style="display: flex; flex-direction: column; gap: 4px;">
+                                <span class="settings-title" style="font-size: 14px; font-weight: 700; color: var(--text-primary);">Reset Settings</span>
+                                <span class="settings-desc" style="font-size: 11.5px; color: var(--text-secondary);">Revert AI sensitivity thresholds and notification preferences back to default.</span>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" id="settings-reset-perms-btn">Reset Preferences</button>
+                        </div>
+
+                        <div class="settings-row" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0;">
+                            <div class="settings-info" style="display: flex; flex-direction: column; gap: 4px;">
+                                <span class="settings-title" style="font-size: 14px; font-weight: 700; color: var(--text-primary);">Clear System Cache</span>
+                                <span class="settings-desc" style="font-size: 11.5px; color: var(--text-secondary);">Purge room database history logs and cached scan report summaries.</span>
+                            </div>
+                            <button class="btn btn-danger btn-sm" id="settings-clear-db-btn">🗑️ Clear Cache</button>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Privacy & Permissions Information -->
+                    <div class="card settings-section-card" style="border-left: 4px solid var(--accent-blue);">
+                        <h3>🛡️ Privacy & Local Security Shield Policy</h3>
+                        <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 8px;">
+                            Trust Shield operates strictly on-device to guard user privacy. 
+                            The scanning of running application behaviors, memory, network speeds, and accessibility sockets is performed entirely locally by the Sentinel Neural Classifier engine.
+                        </p>
+                        <p style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+                            No package data, traffic bytes, device identifiers, or diagnostics reports are ever transmitted off this device.
+                        </p>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-notification id-hidden" id="toast-container">
+        <div class="toast-icon">⚠️</div>
+        <div class="toast-content">
+            <h4 id="toast-title">Security Alert</h4>
+            <p id="toast-body">App is violating policies.</p>
+        </div>
+    </div>
+
+    <!-- Modal for details -->
+    <div class="modal-overlay id-hidden" id="app-modal">
+        <div class="modal-card">
+            <button class="modal-close" id="modal-close-btn">&times;</button>
+            <div class="modal-header">
+                <div class="modal-app-icon" id="modal-app-logo">📦</div>
+                <div>
+                    <h3 id="modal-app-name">App Name</h3>
+                    <span class="packageName" id="modal-app-package">com.package</span>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h4>Threat Score & Assessment</h4>
+                    <div class="score-badge-large" id="modal-app-score">0</div>
+                    <p>Status: <strong id="modal-app-status">Safe</strong></p>
+                    <p id="modal-app-reason" class="reason-text">No alerts.</p>
+                </div>
+                <div class="modal-section">
+                    <h4>Permissions Requested</h4>
+                    <ul class="permissions-list" id="modal-app-permissions">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+                <div class="modal-section">
+                    <h4>Resource Analytics</h4>
+                    <div class="stats-inline">
+                        <div class="stat-pill">CPU: <span id="modal-app-cpu">0%</span></div>
+                        <div class="stat-pill">Memory: <span id="modal-app-ram">0MB</span></div>
+                        <div class="stat-pill">Network: <span id="modal-app-net">0KB/s</span></div>
+                        <div class="stat-pill">Battery: <span id="modal-app-battery">0%</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="flex-direction: column; align-items: stretch; gap: 10px; width: 100%;">
+                <div id="modal-recommendation-banner" style="font-size: 12px; font-weight: 700; color: var(--accent-blue); background-color: var(--accent-blue-glow); padding: 8px 12px; border-radius: var(--border-radius-sm); border: 1px solid rgba(59, 130, 246, 0.2); text-align: center; margin-bottom: 6px; display: none;">
+                    Recommended Action: Uninstall App
+                </div>
+                <div class="modal-actions-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%;">
+                    <button class="btn btn-danger" id="modal-action-uninstall">Uninstall App</button>
+                    <button class="btn btn-secondary" id="modal-action-disable">Disable App</button>
+                    <button class="btn btn-secondary" id="modal-action-restrict">Restrict Perms</button>
+                    <button class="btn btn-secondary" id="modal-action-appinfo">Open App Info</button>
+                </div>
+                <button class="btn btn-secondary" id="modal-action-close" style="width: 100%; justify-content: center; margin-top: 4px;">Close Dialog</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>

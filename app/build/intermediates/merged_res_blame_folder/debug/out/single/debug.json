@@ -1,0 +1,10 @@
+[
+    {
+        "merged": "C:\\Users\\Win23\\.gradle\\daemon\\8.2\\com.trust.shield.app-merged_res-35:\\drawable_logo.png.flat",
+        "source": "C:\\Users\\Win23\\.gradle\\daemon\\8.2\\com.trust.shield.app-main-37:\\drawable\\logo.png"
+    },
+    {
+        "merged": "com.trust.shield.app-merged_res-35:/drawable_logo.png.flat",
+        "source": "com.trust.shield.app-main-37:/drawable/logo.png"
+    }
+]

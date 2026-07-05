@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Trust Shield</string>
+    <style name="Theme.TrustShield" parent="Theme.AppCompat.DayNight">
+        
+        <item name="colorPrimary">#3B82F6</item>
+        <item name="colorPrimaryDark">#1D4ED8</item>
+        <item name="colorAccent">#3B82F6</item>
+    </style>
+    <style name="Theme.TrustShield.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">#3B82F6</item>
+        <item name="colorPrimaryDark">#1D4ED8</item>
+        <item name="colorAccent">#3B82F6</item>
+    </style>
+</resources>
